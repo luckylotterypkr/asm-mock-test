@@ -1,0 +1,332 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ASM Mock CBT -- 50 Questions</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#06b6d4;--muted:#94a3b8;--good:#16a34a;--bad:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;background:linear-gradient(180deg,#071029 0%, #071a2b 100%);color:#e6eef6}
+    .container{max-width:980px;margin:28px auto;padding:20px}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    h1{font-size:20px;margin:0}
+    .meta{font-size:13px;color:var(--muted)}
+    .card{background:rgba(255,255,255,0.03);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    .topbar{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .timer{background:linear-gradient(90deg,var(--accent),#0ea5a4);padding:8px 12px;border-radius:10px;font-weight:600;color:#02121b}
+    .progress{flex:1;height:10px;background:rgba(255,255,255,0.04);border-radius:8px;overflow:hidden}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#06b6d4);width:0%}
+    .qbox{margin-top:18px}
+    .question{font-weight:600;margin-bottom:12px}
+    .options{display:grid;gap:8px}
+    .opt{background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+    .opt.selected{outline:2px solid rgba(6,182,212,0.12);background:rgba(6,182,212,0.06)}
+    .opt.correct{border:1px solid rgba(22,163,74,0.2);background:rgba(22,163,74,0.06)}
+    .opt.wrong{border:1px solid rgba(239,68,68,0.18);background:rgba(239,68,68,0.06)}
+    .controls{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+    .btn{background:var(--accent);color:#032027;padding:8px 12px;border-radius:8px;border:none;font-weight:600;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .small{font-size:13px;color:var(--muted)}
+    .review{margin-top:12px}
+    .result{padding:16px;border-radius:10px;margin-top:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01))}
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:640px){.topbar{flex-direction:column;align-items:flex-start}.controls{flex-direction:column;gap:8px}.btn{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>ASM Mock CBT -- Assistant Station Master (50 MCQs)</h1>
+        <div class="meta">60 minutes • No negative marking • Questions follow Pak Railway pattern</div>
+      </div>
+      <div style="text-align:right">
+        <div class="timer" id="timer">60:00</div>
+        <div class="meta" style="margin-top:6px">Progress: <span id="progressCount">0/50</span></div>
+      </div>
+    </header><div class="card">
+  <div class="topbar">
+    <div style="width:48px;height:48px;border-radius:10px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;font-weight:700">ASM</div>
+    <div style="min-width:220px">
+      <div class="small">Question</div>
+      <div style="font-weight:700" id="qTitle">Loading...</div>
+    </div>
+    <div class="progress"><i id="progBar"></i></div>
+  </div>
+
+  <div class="qbox">
+    <div class="question" id="questionText">--</div>
+    <div class="options" id="optionsList"></div>
+  </div>
+
+  <div class="controls">
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn ghost" id="prevBtn">◀ Prev</button>
+      <button class="btn ghost" id="nextBtn">Next ▶</button>
+      <div class="small" id="flagNote"> </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn" id="markBtn">Mark for Review</button>
+      <button class="btn" id="submitBtn">Submit Test</button>
+    </div>
+  </div>
+
+  <div class="review" id="reviewPanel" style="display:none">
+    <div class="small">Review: <span id="reviewList"></span></div>
+  </div>
+
+  <div id="resultArea"></div>
+</div>
+
+<footer>
+  Created for practice. Good luck! -- Open the file in a browser to run the CBT.
+</footer>
+
+  </div>  <script>
+    // Questions data (50 MCQs) -- structure: {q, opts:[..], a: index}
+    const QUESTIONS = [
+      {q: 'Choose the correct synonym of "diligent".', opts:['Lazy','Careless','Hardworking','Slow'], a:2},
+      {q: 'Correct the sentence: "She go to station every day."', opts:['She go','She goes','She gone','She going'], a:1},
+      {q: 'Which is the passive form of: "The clerk issued the tickets."', opts:['Tickets issued by the clerk.','The tickets were issued by the clerk.','The tickets have issued by the clerk.','The clerk has issued tickets.'], a:1},
+      {q: 'Fill in the blank: "Neither of the players ______ selected."', opts:['are','were','is','have'], a:2},
+      {q: 'Choose the correct article: "He is ___ honest man."', opts:['a','an','the','none'], a:1},
+      {q: 'Identify the correct indirect speech: He said, "I am going to Lahore."', opts:['He said that he is going to Lahore.','He said that he was going to Lahore.','He said he goes to Lahore.','He said he has gone to Lahore.'], a:1},
+      {q: 'Antonym of "generous".', opts:['Kind','Mean','Rich','Noble'], a:1},
+      {q: 'Choose the correct option: "The train arrives _____ 8:00 AM."', opts:['on','at','in','by'], a:1},
+      {q: 'One word for a place where books are kept.', opts:['Museum','Laboratory','Library','Store'], a:2},
+      {q: 'Choose the correct spelling.', opts:['Acommodate','Accommodate','Acomadate','Accomadate'], a:1},
+      {q: 'Select the correct tense: "By tomorrow, he ______ the report."', opts:['finishes','will finish','will have finished','had finished'], a:2},
+      {q: 'Synonym of "abundant".', opts:['Scarce','Plenty','Rare','Few'], a:1},
+      {q: 'Antonym of "victory".', opts:['Success','Triumph','Defeat','Achievement'], a:2},
+      {q: 'Fill in the blank: "He prefers tea ____ coffee."', opts:['from','than','over','to'], a:2},
+      {q: 'Which is a complex sentence?', opts:['He came, he saw, he conquered.','He left because he was tired.','I like tea and coffee.','They play cricket every day.'], a:1},
+      {q: 'The plural of "crisis" is:', opts:['crisis','crises','crisis\'s','crisess'], a:1},
+      {q: 'Choose the idiom meaning to miss an opportunity.', opts:['Break the ice','Beat around the bush','Miss the boat','Hit the sack'], a:2},
+      {q: 'Which word is a preposition?', opts:['Go','With','Happy','Strong'], a:1},
+      {q: 'Which is the correct comparative degree?', opts:['More better','Better','Best','Gooder'], a:1},
+      {q: 'Choose the correct sentence: She _____ like tea.', opts:["don't","doesn't likes","doesn't like","don't likes"], a:2},
+
+      {q: 'First Governor General of Pakistan was:', opts:['Liaquat Ali Khan','Quaid-e-Azam','Ayub Khan','Khwaja Nazimuddin'], a:1},
+      {q: 'Objectives Resolution was passed in:', opts:['1947','1948','1949','1956'], a:2},
+      {q: 'Pakistan\'s largest desert is:', opts:['Thar','Cholistan','Thal','Kharan'], a:0},
+      {q: 'The Simla Agreement between Pakistan and India was signed in:', opts:['1965','1971','1972','1974'], a:2},
+      {q: 'National language of Pakistan is:', opts:['Urdu','Punjabi','Sindhi','English'], a:0},
+      {q: 'Pakistan Railway was established in:', opts:['1861','1870','1947','1952'], a:0},
+      {q: 'The Indus Waters Treaty was signed in 1960 with the help of:', opts:['USA','UN','World Bank','IMF'], a:2},
+      {q: 'Who presented the Pakistan Resolution (1940)?', opts:['Liaquat Ali Khan','A.K. Fazlul Haq','Allama Iqbal','Muhammad Ali Jinnah'], a:1},
+      {q: 'Highest civil award of Pakistan is:', opts:['Hilal-e-Imtiaz','Nishan-e-Pakistan','Sitara-e-Imtiaz','Tamgha-e-Shujaat'], a:1},
+      {q: 'Pakistan became a member of the UN in:', opts:['1945','1946','1947','1947 (September)'], a:3},
+
+      {q: 'Chemical formula of water is:', opts:['CO₂','H₂O','O₂','H₂'], a:1},
+      {q: 'Blood is purified in which organ?', opts:['Heart','Lungs','Kidney','Liver'], a:2},
+      {q: 'The speed of light is approximately:', opts:['3 × 10⁸ m/s','3 × 10⁶ m/s','3 × 10⁵ m/s','3 × 10⁴ m/s'], a:0},
+      {q: 'The unit of force is:', opts:['Watt','Newton','Joule','Pascal'], a:1},
+      {q: 'Which gas is essential for photosynthesis?', opts:['Oxygen','Carbon dioxide','Nitrogen','Hydrogen'], a:1},
+      {q: 'Insulin is produced in:', opts:['Liver','Pancreas','Kidney','Brain'], a:1},
+      {q: 'Earth revolves around the Sun in:', opts:['24 hours','30 days','365 days','12 hours'], a:2},
+      {q: 'Which is a non-metal?', opts:['Sodium','Calcium','Oxygen','Iron'], a:2},
+      {q: 'The process of conversion of water into vapor is called:', opts:['Condensation','Evaporation','Sublimation','Filtration'], a:1},
+      {q: 'The boiling point of water at sea level is:', opts:['50°C','80°C','100°C','120°C'], a:2},
+
+      {q: 'CPU stands for:', opts:['Central Processing Unit','Central Program Utility','Computer Processing Unit','Central Program Unit'], a:0},
+      {q: 'MS Word is:', opts:['Operating system','Application software','Compiler','Database'], a:1},
+      {q: 'Shortcut key for Copy is:', opts:['Ctrl + P','Ctrl + V','Ctrl + C','Ctrl + X'], a:2},
+      {q: 'Which is an input device?', opts:['Monitor','Printer','Keyboard','Speaker'], a:2},
+      {q: 'Excel is mainly used for:', opts:['Word processing','Spreadsheets','Graphics','Browsing'], a:1},
+      {q: 'The internet protocol address (IP) is written in:', opts:['Binary numbers','Decimal numbers','Dotted decimal','Hexadecimal'], a:2},
+      {q: 'Which storage is permanent?', opts:['RAM','ROM','Cache','Registers'], a:1},
+      {q: 'The brain of the computer is:', opts:['Hard disk','CPU','RAM','Monitor'], a:1},
+      {q: 'A URL stands for:', opts:['Uniform Resource Locator','Uniform Retrieval Locator','Universal Resource List','Unique Reference Link'], a:0},
+      {q: 'In PowerPoint, a slide show is started with:', opts:['F2','F5','F7','F9'], a:1}
+    ];
+
+    // State
+    let state = {
+      current: 0,
+      answers: Array(QUESTIONS.length).fill(null),
+      marked: new Set(),
+      startTime: null,
+      durationSec: 60*60
+    };
+
+    const qTitle = document.getElementById('qTitle');
+    const questionText = document.getElementById('questionText');
+    const optionsList = document.getElementById('optionsList');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const markBtn = document.getElementById('markBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const timerEl = document.getElementById('timer');
+    const progBar = document.getElementById('progBar');
+    const progressCount = document.getElementById('progressCount');
+    const reviewPanel = document.getElementById('reviewPanel');
+    const reviewList = document.getElementById('reviewList');
+    const resultArea = document.getElementById('resultArea');
+
+    function loadStateFromStorage(){
+      try{
+        const raw = localStorage.getItem('asm_cbt_state_v1');
+        if(raw){
+          const parsed = JSON.parse(raw);
+          if(parsed && parsed.answers) state.answers = parsed.answers;
+          if(parsed && parsed.marked) state.marked = new Set(parsed.marked);
+          if(parsed && parsed.startTime) state.startTime = parsed.startTime;
+        }
+      }catch(e){console.warn(e)}
+    }
+    function saveStateToStorage(){
+      try{
+        const toSave = {answers: state.answers, marked: Array.from(state.marked), startTime: state.startTime};
+        localStorage.setItem('asm_cbt_state_v1', JSON.stringify(toSave));
+      }catch(e){console.warn(e)}
+    }
+
+    function renderQuestion(){
+      const i = state.current;
+      const item = QUESTIONS[i];
+      qTitle.textContent = `Q${i+1}`;
+      questionText.textContent = item.q;
+      optionsList.innerHTML = '';
+      item.opts.forEach((opt, idx)=>{
+        const d = document.createElement('div');
+        d.className = 'opt';
+        d.tabIndex = 0;
+        d.innerHTML = `<strong>${String.fromCharCode(65+idx)}.</strong> <span style='margin-left:8px'>${opt}</span>`;
+        if(state.answers[i] === idx) d.classList.add('selected');
+        d.addEventListener('click', ()=> selectOption(i, idx));
+        d.addEventListener('keydown', (e)=>{ if(e.key==='Enter') selectOption(i, idx)});
+        optionsList.appendChild(d);
+      });
+
+      document.getElementById('flagNote').textContent = state.marked.has(i)? 'Marked for review' : '';
+      progressCount.textContent = `${state.answers.filter(a=>a!==null).length}/${QUESTIONS.length}`;
+      const pct = Math.round(((i+1)/QUESTIONS.length)*100);
+      progBar.style.width = pct + '%';
+
+      // review panel
+      reviewPanel.style.display = state.marked.size ? 'block' : 'none';
+      reviewList.textContent = Array.from(state.marked).map(x=> 'Q'+(x+1)).join(', ');
+
+      // clear results area if visible
+      resultArea.innerHTML = '';
+
+      // update mark button label
+      markBtn.textContent = state.marked.has(i)? 'Unmark' : 'Mark for Review';
+
+      // save
+      saveStateToStorage();
+    }
+
+    function selectOption(qIndex, optIndex){
+      state.answers[qIndex] = optIndex;
+      saveStateToStorage();
+      renderQuestion();
+    }
+
+    prevBtn.addEventListener('click', ()=>{ if(state.current>0){ state.current--; renderQuestion(); }});
+    nextBtn.addEventListener('click', ()=>{ if(state.current<QUESTIONS.length-1){ state.current++; renderQuestion(); }});
+    markBtn.addEventListener('click', ()=>{
+      if(state.marked.has(state.current)) state.marked.delete(state.current); else state.marked.add(state.current);
+      saveStateToStorage(); renderQuestion();
+    });
+
+    submitBtn.addEventListener('click', ()=>{
+      if(confirm('Are you sure you want to submit the test?')) finishTest();
+    });
+
+    function finishTest(){
+      // calculate score
+      let correct=0;
+      const breakdown = QUESTIONS.map((q,idx)=>{
+        const user = state.answers[idx];
+        const ok = user !== null && user === q.a;
+        if(ok) correct++;
+        return {idx, q, user, ok};
+      });
+
+      // show result
+      const scoreBox = document.createElement('div');
+      scoreBox.className = 'result';
+      scoreBox.innerHTML = `<h3>Result</h3><p><strong>Score:</strong> ${correct} / ${QUESTIONS.length}</p><p class='small'>No negative marking applied.</p>`;
+
+      const details = document.createElement('div');
+      details.style.marginTop='12px';
+      breakdown.forEach(item=>{
+        const row = document.createElement('div');
+        row.style.padding = '8px';
+        row.style.borderTop = '1px dashed rgba(255,255,255,0.02)';
+        const qn = document.createElement('div'); qn.style.fontWeight='700'; qn.textContent = `Q${item.idx+1}. ${item.q.q}`;
+        const opts = document.createElement('div');
+        item.q.opts.forEach((opt,oi)=>{
+          const span = document.createElement('div');
+          span.style.padding='6px'; span.style.borderRadius='6px'; span.style.marginTop='6px';
+          let prefix = String.fromCharCode(65+oi)+'. ';
+          span.textContent = prefix + opt;
+          if(oi===item.q.a) span.className='opt correct';
+          if(item.user===oi && item.user!==item.q.a) span.className='opt wrong';
+          opts.appendChild(span);
+        });
+        row.appendChild(qn); row.appendChild(opts);
+        details.appendChild(row);
+      });
+
+      scoreBox.appendChild(details);
+
+      // controls: restart or download
+      const ctrl = document.createElement('div'); ctrl.style.marginTop='12px';
+      const restart = document.createElement('button'); restart.className='btn ghost'; restart.textContent='Restart Test';
+      restart.addEventListener('click', ()=>{ if(confirm('Restart test? This will clear your current answers.')){ localStorage.removeItem('asm_cbt_state_v1'); location.reload(); }});
+      const download = document.createElement('button'); download.className='btn'; download.textContent='Download Results';
+      download.addEventListener('click', ()=>{
+        const out = {score: correct, total: QUESTIONS.length, breakdown: breakdown, timestamp: new Date().toISOString()};
+        const blob = new Blob([JSON.stringify(out,null,2)], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'ASM_mock_results.json'; a.click(); URL.revokeObjectURL(url);
+      });
+      ctrl.appendChild(restart); ctrl.appendChild(download);
+      scoreBox.appendChild(ctrl);
+
+      resultArea.innerHTML = ''; resultArea.appendChild(scoreBox);
+
+      // jump to top of result
+      window.scrollTo({top:0,behavior:'smooth'});
+
+      // stop timer
+      clearInterval(timerInterval);
+
+      // lock UI
+      prevBtn.disabled = nextBtn.disabled = markBtn.disabled = submitBtn.disabled = true;
+      document.querySelectorAll('.opt').forEach(el=>el.style.pointerEvents='none');
+    }
+
+    // Timer
+    function startTimer(){
+      if(!state.startTime) state.startTime = Date.now();
+      saveStateToStorage();
+      const end = state.startTime + state.durationSec*1000;
+      window.timerInterval = setInterval(()=>{
+        const now = Date.now();
+        let secLeft = Math.max(0, Math.round((end-now)/1000));
+        const mm = String(Math.floor(secLeft/60)).padStart(2,'0');
+        const ss = String(secLeft%60).padStart(2,'0');
+        timerEl.textContent = `${mm}:${ss}`;
+        if(secLeft<=0){ clearInterval(window.timerInterval); finishTest(); }
+      }, 250);
+    }
+
+    // keyboard navigation
+    document.addEventListener('keydown', (e)=>{
+      if(e.key==='ArrowRight') nextBtn.click();
+      if(e.key==='ArrowLeft') prevBtn.click();
+      if(e.key==='M' || e.key==='m') markBtn.click();
+      if(e.key==='Enter' && (e.ctrlKey || e.metaKey)) submitBtn.click();
+    });
+
+    // init
+    loadStateFromStorage();
+    renderQuestion();
+    startTimer();
+  </script></body>
+</html>
